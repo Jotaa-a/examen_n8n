@@ -1,0 +1,1335 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "Inasistencias",
+        "options": {
+          "binaryPropertyName": "imagencita"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2080,
+        -224
+      ],
+      "id": "09f55d4e-a4d4-44cf-b33a-209c06c81e41",
+      "name": "Recibir inasistencia",
+      "webhookId": "7a351d13-bf81-48ea-8003-dbc0e71a4be5"
+    },
+    {
+      "parameters": {
+        "chatId": "6971272118",
+        "text": "=Se ha detectado una justificación con  {{ $('Normalizacion Respuesta IA').item.json.Nivel }}: {{ $('Normalizacion Respuesta IA').item.json.Confianza }}. Se requiere revisióm externa",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        256
+      ],
+      "id": "c3b9a6f2-1399-42ec-8a17-17fdd2e6c2cf",
+      "name": "Requiere revisión",
+      "webhookId": "cb26c556-e73c-45db-8d03-50475f8b5147",
+      "credentials": {
+        "telegramApi": {
+          "id": "HjtxvaLS4ZE8AfVY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6971272118",
+        "text": "=Se ha detectado una justificación con  {{ $('Normalizacion Respuesta IA').item.json.Nivel }}: {{ $('Normalizacion Respuesta IA').item.json.Confianza }}. Se requiere revisióm externa",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        64
+      ],
+      "id": "4f341ddb-0482-4b46-ac59-c63ba49c0205",
+      "name": "Revisión Prev.",
+      "webhookId": "cb26c556-e73c-45db-8d03-50475f8b5147",
+      "credentials": {
+        "telegramApi": {
+          "id": "HjtxvaLS4ZE8AfVY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6971272118",
+        "text": "Justificación guardada con exito",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        -144
+      ],
+      "id": "4d924af3-f29e-4707-93fa-81b803b8a11a",
+      "name": "Notificación Estudiante1",
+      "webhookId": "cb26c556-e73c-45db-8d03-50475f8b5147",
+      "credentials": {
+        "telegramApi": {
+          "id": "HjtxvaLS4ZE8AfVY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Eres un verificador de documentos escolares.\nSe te envía la imagen de una excusa o soporte médico/personal de un estudiante.\n\nDatos declarados:\n- Estudiante: {{ $json.body.fullname }}\n- Curso: {{ $json.body.course }}\n- Motivo: {{ $json.body.reason }}\n- Período: {{ $json.body.dateFrom }} al {{ $json.body.dateTo }}\n{{ $json.body.otroDesc }} '- Descripción: ' + {{ $json.body.comments }}\n\nAnaliza la imagen y responde ÚNICAMENTE con este JSON:\n{\n  \"nivel\": \"alta confianza\",\n  \"confianza\": 85,\n  \"razon\": \"explicación breve\",\n  \"prioridad\": \"Una incapacidad médica es más crítica que un permiso personal. Si el motivo contiene palabras clave como: 'hospital', 'urgencia',\n'cirugía' → prioridad ALTA, Si contiene: 'médico', 'salud' → prioridad MEDIA, Otros casos → prioridad BAJA\"\n}\n\"nivel\" debe ser exactamente: \"alta confianza\", \"confianza media\" o \"baja confianza\".`;\n\n\nIMPORTANTE: Devuelve SOLO el objeto JSON: No incluyas markdown code blocks, backticks, o ningun conversational text.\"",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Eres un verificador de documentos escolares.\nSe te envía la imagen de una excusa o soporte médico/personal de un estudiante.\n\nDatos declarados:\n- Estudiante: {{ $json.body.fullname }}\n- Curso: {{ $json.body.course }}\n- Motivo: {{ $json.body.reason }}\n- Período: {{ $json.body.dateFrom }} al {{ $json.body.dateTo }}\n{{ $json.body.otroDesc }} '- Descripción: ' + {{ $json.body.comments }}\n\nAnaliza la imagen y responde ÚNICAMENTE con este JSON:\n{\n  \"nivel\": \"alta confianza\",\n  \"confianza\": 85,\n  \"razon\": \"explicación breve\"\n}\n\"nivel\" debe ser exactamente: \"alta confianza\", \"confianza media\" o \"baja confianza\".`;\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1360,
+        -240
+      ],
+      "id": "9cb02c9d-1f5d-4ae9-9a9f-706bf678c773",
+      "name": "AI Agent",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1360,
+        -48
+      ],
+      "id": "bd6b8069-7d7f-465f-b9f8-544feb6cbb16",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Y1Gm3PiR6H9UyCxa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "tonicracko21@gmail.com",
+        "subject": "Información",
+        "message": "Su justificación está siendo revisado por un encargado. En caso de no ser aceptado, recibirá un correo electrónico informativo al respecto.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        160
+      ],
+      "id": "60d1e36d-a3ab-4ea5-ae43-447e5d53d224",
+      "name": "noti Estudiante",
+      "webhookId": "b0a18404-0b03-4061-9d33-52814cec1c1b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "cGHc3au1wyxVFkDB",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Recibir inasistencia').item.json.body.email }}",
+        "subject": "Información",
+        "message": "Su justificación ha sido recibida con éxito.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        -144
+      ],
+      "id": "b6eb93d7-8d69-4c80-8f64-70e1d7a5b34f",
+      "name": "noti Estudiante1",
+      "webhookId": "b0a18404-0b03-4061-9d33-52814cec1c1b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "cGHc3au1wyxVFkDB",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Confianza }}",
+                    "rightValue": 80,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gt"
+                    },
+                    "id": "5a11cf12-b40a-4c9f-8508-32d7faf3c154"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Alta Confianza"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7b874e0d-b854-4a8b-9c08-1d9f3a91f29d",
+                    "leftValue": "={{ $json.Confianza }}",
+                    "rightValue": 50,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Confianza Media"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "70863712-16c4-457f-9d58-cca65f0a4394",
+                    "leftValue": "={{ $json.Confianza }}",
+                    "rightValue": 60,
+                    "operator": {
+                      "type": "number",
+                      "operation": "lt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Baja Confianza"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -736,
+        -48
+      ],
+      "id": "e0a0d2c8-0443-4adf-85f4-4137f5c11c78",
+      "name": "Confianza"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "74d4bc06-1fac-4f9e-ac02-19eb72bea260",
+              "leftValue": "={{ $json.Nivel.toLowerCase() }}",
+              "rightValue": "alta",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "fee8bc48-9c8e-4a02-8182-33a8e0d61d1b",
+              "leftValue": "={{ $json.Prioridad }}",
+              "rightValue": "ALTA",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -672,
+        -336
+      ],
+      "id": "65d60ef5-65e2-4f59-a916-46dd3e35822c",
+      "name": "Verificación Confianza"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1c7nxbYbOYs04PNVqoZB7Vwrt6VR0XYXIbiL5-NfYdTk",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c7nxbYbOYs04PNVqoZB7Vwrt6VR0XYXIbiL5-NfYdTk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID_solicitud": "={{ $('Normalizacion Respuesta IA').item.json.id_solicitud }}",
+            "Nombre": "={{ $json.name }}",
+            "ID_estudiante": "={{ $json['id:estudiante'] }}",
+            "Curso": "={{ $json.curso }}",
+            "Correo": "={{ $json.correo }}",
+            "Telefono ": "={{ $json.telefono }}",
+            "Tipo de justificacion": "={{ $json.tipo_justificacion }}",
+            "Nivel de confianza": "={{ $json.nivel_confianza }}",
+            "Resultados del analisis": "={{ $json.razon }}",
+            "validez": "={{ $json.validez }}",
+            "Prioridad": "={{ $json.prioridad }}"
+          },
+          "matchingColumns": [
+            "ID_solicitud"
+          ],
+          "schema": [
+            {
+              "id": "ID_solicitud",
+              "displayName": "ID_solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID_estudiante",
+              "displayName": "ID_estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Correo",
+              "displayName": "Correo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Curso",
+              "displayName": "Curso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefono ",
+              "displayName": "Telefono ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo de justificacion",
+              "displayName": "Tipo de justificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nivel de confianza",
+              "displayName": "Nivel de confianza",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resultados del analisis",
+              "displayName": "Resultados del analisis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prioridad",
+              "displayName": "Prioridad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "validez",
+              "displayName": "validez",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -64,
+        256
+      ],
+      "id": "ed37b346-bc5f-4397-9ac8-277ec3487050",
+      "name": "baja Confianza",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6mdFemfC6jUCcIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1c7nxbYbOYs04PNVqoZB7Vwrt6VR0XYXIbiL5-NfYdTk",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c7nxbYbOYs04PNVqoZB7Vwrt6VR0XYXIbiL5-NfYdTk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID_solicitud": "={{ $('Normalizacion Respuesta IA').item.json.id_solicitud }}",
+            "Nombre": "={{ $json.name }}",
+            "ID_estudiante": "={{ $json['id:estudiante'] }}",
+            "Correo": "={{ $json.correo }}",
+            "Curso": "={{ $json.curso }}",
+            "Telefono ": "={{ $json.telefono }}",
+            "Tipo de justificacion": "={{ $json.tipo_justificacion }}",
+            "Nivel de confianza": "={{ $json.nivel_confianza }}",
+            "Resultados del analisis": "={{ $json.razon }}",
+            "Prioridad": "={{ $json.prioridad }}",
+            "validez": "={{ $json.validez }}"
+          },
+          "matchingColumns": [
+            "ID_solicitud"
+          ],
+          "schema": [
+            {
+              "id": "ID_solicitud",
+              "displayName": "ID_solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID_estudiante",
+              "displayName": "ID_estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Correo",
+              "displayName": "Correo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Curso",
+              "displayName": "Curso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefono ",
+              "displayName": "Telefono ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo de justificacion",
+              "displayName": "Tipo de justificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nivel de confianza",
+              "displayName": "Nivel de confianza",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resultados del analisis",
+              "displayName": "Resultados del analisis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prioridad",
+              "displayName": "Prioridad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "validez",
+              "displayName": "validez",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        64
+      ],
+      "id": "87b9350b-b34a-42b6-a397-42c3bae232c0",
+      "name": "confianza Media",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6mdFemfC6jUCcIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1c7nxbYbOYs04PNVqoZB7Vwrt6VR0XYXIbiL5-NfYdTk",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c7nxbYbOYs04PNVqoZB7Vwrt6VR0XYXIbiL5-NfYdTk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID_solicitud": "={{ $('Normalizacion Respuesta IA').item.json.id_solicitud }}",
+            "ID_estudiante": "={{ $json['id:estudiante'] }}",
+            "Nombre": "={{ $json.name }}",
+            "Correo": "={{ $json.correo }}",
+            "Curso": "={{ $json.curso }}",
+            "Telefono ": "={{ $json.telefono }}",
+            "Nivel de confianza": "={{ $json.tipo_justificacion }}",
+            "Resultados del analisis": "={{ $json.razon }}",
+            "Prioridad": "={{ $json.prioridad }}",
+            "validez": "={{ $json.validez }}"
+          },
+          "matchingColumns": [
+            "ID_solicitud"
+          ],
+          "schema": [
+            {
+              "id": "ID_solicitud",
+              "displayName": "ID_solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID_estudiante",
+              "displayName": "ID_estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Correo",
+              "displayName": "Correo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Curso",
+              "displayName": "Curso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefono ",
+              "displayName": "Telefono ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo de justificacion",
+              "displayName": "Tipo de justificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nivel de confianza",
+              "displayName": "Nivel de confianza",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resultados del analisis",
+              "displayName": "Resultados del analisis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prioridad",
+              "displayName": "Prioridad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "validez",
+              "displayName": "validez",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        -144
+      ],
+      "id": "f6926666-5c2f-499b-89f6-9a8f4116eb1e",
+      "name": "Confianza alta",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6mdFemfC6jUCcIYN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7ea7d9f-c083-442f-a016-5803cb30588a",
+              "name": "Nivel",
+              "value": "={{ JSON.parse($json.output).nivel.charAt(0).toUpperCase() + JSON.parse($json.output).nivel.slice(1) }}",
+              "type": "string"
+            },
+            {
+              "id": "713c4710-f6e5-46cc-b707-596657e89e75",
+              "name": "Confianza",
+              "value": "={{ $json.output.parseJson().confianza }}",
+              "type": "number"
+            },
+            {
+              "id": "1c6315b0-ff04-47f1-97b7-77ab33fb8547",
+              "name": "Razon",
+              "value": "={{ $json.output.parseJson().razon }}",
+              "type": "string"
+            },
+            {
+              "id": "d83d6053-cafb-42d1-ac6d-39dca92bdf01",
+              "name": "Prioridad",
+              "value": "={{ $json.output.parseJson().prioridad }}",
+              "type": "string"
+            },
+            {
+              "id": "c674a295-cb2d-4512-95d0-9462adb4def9",
+              "name": "id_solicitud",
+              "value": "={{ \"INS-\" + $now.format('X').slice(-6) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -976,
+        -240
+      ],
+      "id": "02c7617d-f961-4da8-a4a4-d4cd85273bc6",
+      "name": "Normalizacion Respuesta IA"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dffcb422-a7fd-46dc-82a6-7d8554e3456d",
+              "name": "name",
+              "value": "={{ $('Recibir inasistencia').item.json.body.fullname }}",
+              "type": "string"
+            },
+            {
+              "id": "97965f97-f0ed-45d5-8ded-9c3353964369",
+              "name": "correo",
+              "value": "={{ $('Recibir inasistencia').item.json.body.email.toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "9eba30a5-c19a-400b-b81e-ea3c7a69649a",
+              "name": "curso",
+              "value": "={{ $('Recibir inasistencia').item.json.body.course }}",
+              "type": "string"
+            },
+            {
+              "id": "960e79ab-b787-45fb-b04d-a73dbb8e9aa1",
+              "name": "telefono",
+              "value": "={{ $('Recibir inasistencia').item.json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "e259c62c-ec1e-450b-9426-1aa7c5ee77bd",
+              "name": "id:estudiante",
+              "value": "={{ $('Recibir inasistencia').item.json.body.studentId }}",
+              "type": "string"
+            },
+            {
+              "id": "83bbfd9b-a338-4339-b305-7a09713692de",
+              "name": "tipo_justificacion",
+              "value": "={{ $('Recibir inasistencia').item.json.body.reason }}",
+              "type": "string"
+            },
+            {
+              "id": "702fe634-b5ff-422d-a816-849814b641b9",
+              "name": "nivel_confianza",
+              "value": "={{ $('Normalizacion Respuesta IA').item.json.Nivel }}: {{ $('Normalizacion Respuesta IA').item.json.Confianza }}",
+              "type": "string"
+            },
+            {
+              "id": "a4c1e6ea-094d-48aa-bd2b-cea62ae81516",
+              "name": "razon",
+              "value": "={{ $('Normalizacion Respuesta IA').item.json.Razon }}",
+              "type": "string"
+            },
+            {
+              "id": "afb76d35-0102-4555-bdab-88b7cf854681",
+              "name": "prioridad",
+              "value": "={{ $json.Prioridad }}",
+              "type": "string"
+            },
+            {
+              "id": "c5164010-0188-4cc7-bdbf-6339d75a5484",
+              "name": "validez",
+              "value": "Válido",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -256,
+        -144
+      ],
+      "id": "fe219b9e-8109-4237-a5fc-3273bbaf971b",
+      "name": "normalización Alta Confianza"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dffcb422-a7fd-46dc-82a6-7d8554e3456d",
+              "name": "name",
+              "value": "={{ $('Recibir inasistencia').item.json.body.fullname }}",
+              "type": "string"
+            },
+            {
+              "id": "97965f97-f0ed-45d5-8ded-9c3353964369",
+              "name": "correo",
+              "value": "={{ $('Recibir inasistencia').item.json.body.email.toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "9eba30a5-c19a-400b-b81e-ea3c7a69649a",
+              "name": "curso",
+              "value": "={{ $('Recibir inasistencia').item.json.body.course }}",
+              "type": "string"
+            },
+            {
+              "id": "960e79ab-b787-45fb-b04d-a73dbb8e9aa1",
+              "name": "telefono",
+              "value": "={{ $('Recibir inasistencia').item.json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "e259c62c-ec1e-450b-9426-1aa7c5ee77bd",
+              "name": "id:estudiante",
+              "value": "={{ $('Recibir inasistencia').item.json.body.studentId }}",
+              "type": "string"
+            },
+            {
+              "id": "83bbfd9b-a338-4339-b305-7a09713692de",
+              "name": "tipo_justificacion",
+              "value": "={{ $('Recibir inasistencia').item.json.body.reason }}",
+              "type": "string"
+            },
+            {
+              "id": "702fe634-b5ff-422d-a816-849814b641b9",
+              "name": "nivel_confianza",
+              "value": "={{ $('Normalizacion Respuesta IA').item.json.Nivel }}: {{ $('Normalizacion Respuesta IA').item.json.Confianza }}",
+              "type": "string"
+            },
+            {
+              "id": "a4c1e6ea-094d-48aa-bd2b-cea62ae81516",
+              "name": "razon",
+              "value": "={{ $('Normalizacion Respuesta IA').item.json.Razon }}",
+              "type": "string"
+            },
+            {
+              "id": "147bde14-40c5-4d4c-b51c-7b8339352da6",
+              "name": "prioridad",
+              "value": "={{ $('Normalizacion Respuesta IA').item.json.Prioridad }}",
+              "type": "string"
+            },
+            {
+              "id": "e770b4a1-714d-4f52-960c-969fe688b5ed",
+              "name": "validez",
+              "value": "válido",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -256,
+        64
+      ],
+      "id": "9947f7a2-894c-41ad-9707-db6690a88827",
+      "name": "normalización Media confianza"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dffcb422-a7fd-46dc-82a6-7d8554e3456d",
+              "name": "name",
+              "value": "={{ $('Recibir inasistencia').item.json.body.fullname }}",
+              "type": "string"
+            },
+            {
+              "id": "97965f97-f0ed-45d5-8ded-9c3353964369",
+              "name": "correo",
+              "value": "={{ $('Recibir inasistencia').item.json.body.email.toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "9eba30a5-c19a-400b-b81e-ea3c7a69649a",
+              "name": "curso",
+              "value": "={{ $('Recibir inasistencia').item.json.body.course }}",
+              "type": "string"
+            },
+            {
+              "id": "960e79ab-b787-45fb-b04d-a73dbb8e9aa1",
+              "name": "telefono",
+              "value": "={{ $('Recibir inasistencia').item.json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "e259c62c-ec1e-450b-9426-1aa7c5ee77bd",
+              "name": "id:estudiante",
+              "value": "={{ $('Recibir inasistencia').item.json.body.studentId }}",
+              "type": "string"
+            },
+            {
+              "id": "83bbfd9b-a338-4339-b305-7a09713692de",
+              "name": "tipo_justificacion",
+              "value": "={{ $('Recibir inasistencia').item.json.body.reason }}",
+              "type": "string"
+            },
+            {
+              "id": "702fe634-b5ff-422d-a816-849814b641b9",
+              "name": "nivel_confianza",
+              "value": "={{ $('Normalizacion Respuesta IA').item.json.Nivel }}: {{ $('Normalizacion Respuesta IA').item.json.Confianza }}",
+              "type": "string"
+            },
+            {
+              "id": "a4c1e6ea-094d-48aa-bd2b-cea62ae81516",
+              "name": "razon",
+              "value": "={{ $('Normalizacion Respuesta IA').item.json.Razon }}",
+              "type": "string"
+            },
+            {
+              "id": "93af34c8-38ea-4baa-9232-461a6a83bff7",
+              "name": "prioridad",
+              "value": "={{ $json.Prioridad }}",
+              "type": "string"
+            },
+            {
+              "id": "3ae05669-0139-48af-b5f2-afeff7040992",
+              "name": "validez",
+              "value": "Inválido",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -272,
+        256
+      ],
+      "id": "f4988df0-acc6-40ed-8ccb-a732f40e7013",
+      "name": "normalización Baja confianza"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d1583834-d2fe-4186-a71d-37c5843bba11",
+              "leftValue": "={{ parseInt($binary.imagencita0.fileSize, 10) }}",
+              "rightValue": 5000,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            },
+            {
+              "id": "01b65416-af54-4cb8-8584-42379dae6b17",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "@gmail.com",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1696,
+        -224
+      ],
+      "id": "5c1ae4f4-51c4-408d-b04c-d7f2f5d6ea8f",
+      "name": "tamaño_img & validación Gmail"
+    },
+    {
+      "parameters": {
+        "chatId": "6971272118",
+        "text": "=■ Caso Prioritario Detectado ■ ID:{{ $json.id_solicitud }}  ■ Motivo: {{ $('Recibir inasistencia').item.json.body.reason }} ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -384,
+        -352
+      ],
+      "id": "799b33e1-6f8b-4721-a272-0019ff087a5b",
+      "name": "Aviso Prioridad Alta",
+      "webhookId": "ecc0cbb7-1024-448c-a7ae-5c39ed50511f",
+      "credentials": {
+        "telegramApi": {
+          "id": "HjtxvaLS4ZE8AfVY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6971272118",
+        "text": "\"❌ Error en los datos. Revisa tu correo, ID o el formato del archivo.\"",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1584,
+        32
+      ],
+      "id": "d4e34860-c087-48f1-9122-8560adf66b63",
+      "name": "tamaño o correo Invalido",
+      "webhookId": "ecc0cbb7-1024-448c-a7ae-5c39ed50511f",
+      "credentials": {
+        "telegramApi": {
+          "id": "HjtxvaLS4ZE8AfVY",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Recibir inasistencia": {
+      "main": [
+        [
+          {
+            "node": "tamaño_img & validación Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requiere revisión": {
+      "main": [
+        [
+          {
+            "node": "noti Estudiante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificación Estudiante1": {
+      "main": [
+        [
+          {
+            "node": "noti Estudiante1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Normalizacion Respuesta IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confianza": {
+      "main": [
+        [
+          {
+            "node": "normalización Alta Confianza",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "normalización Media confianza",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "normalización Baja confianza",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificación Confianza": {
+      "main": [
+        [
+          {
+            "node": "Aviso Prioridad Alta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baja Confianza": {
+      "main": [
+        [
+          {
+            "node": "Requiere revisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "confianza Media": {
+      "main": [
+        [
+          {
+            "node": "noti Estudiante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confianza alta": {
+      "main": [
+        [
+          {
+            "node": "Notificación Estudiante1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizacion Respuesta IA": {
+      "main": [
+        [
+          {
+            "node": "Confianza",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Verificación Confianza",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normalización Alta Confianza": {
+      "main": [
+        [
+          {
+            "node": "Confianza alta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normalización Media confianza": {
+      "main": [
+        [
+          {
+            "node": "Revisión Prev.",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "confianza Media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normalización Baja confianza": {
+      "main": [
+        [
+          {
+            "node": "baja Confianza",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tamaño_img & validación Gmail": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "tamaño o correo Invalido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "605d4d563b31bf91c86466cd2c4ee949d18aa242df72a3c2d20845d2d04a9019"
+  }
+}
